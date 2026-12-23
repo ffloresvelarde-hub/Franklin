@@ -27,6 +27,8 @@ export const SITE = {
   metaTitle: 'Franklin Flores — Ciencia, Tecnología e Innovación',
   metaDescription:
     'Web personal de Franklin Flores. Análisis, ensayos y publicaciones sobre Ciencia, Tecnología e Innovación (CTI).',
+  // ID de medición de Google Analytics 4 (ej. 'G-XXXXXXXXXX'). Déjalo vacío para desactivarlo.
+  gaMeasurementId: 'G-DSY0LLRZY6' as string,
 } as const;
 
 export const SOCIALS: SocialItem[] = [

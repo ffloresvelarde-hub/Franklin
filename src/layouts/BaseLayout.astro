@@ -50,6 +50,25 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? 'https://franklin
 
     <title>{title}</title>
 
+    {
+      SITE.gaMeasurementId && (
+        <>
+          <script
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaMeasurementId}`}
+          />
+          <script is:inline define:vars={{ gaId: SITE.gaMeasurementId }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              dataLayer.push(arguments);
+            }
+            gtag('js', new Date());
+            gtag('config', gaId);
+          </script>
+        </>
+      )
+    }
+
     <!-- Prevent theme flash (respects localStorage, then system preference) -->
     <script is:inline>
       (function () {

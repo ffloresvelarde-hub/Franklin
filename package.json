@@ -1,0 +1,19 @@
+{
+  "name": "franklin-flores-cti",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Web personal ejecutiva de Franklin Flores — Ciencia, Tecnología e Innovación (CTI)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "new-post": "node scripts/new-post.js"
+  },
+  "dependencies": {
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "tailwindcss": "^4.3.5"
+  }
+}

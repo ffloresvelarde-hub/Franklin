@@ -1,0 +1,120 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Brand Palette Tokens */
+  --color-brand-indigo: #4f46e5;
+  --color-brand-indigo-hover: #4338ca;
+  --color-brand-indigo-dark: #6366f1;
+  --color-brand-indigo-dark-hover: #818cf8;
+
+  --color-brand-violet: #7c3aed;
+  --color-brand-violet-dark: #a78bfa;
+
+  --color-brand-cyan: #0891b2;
+  --color-brand-cyan-dark: #22d3ee;
+}
+
+:root {
+  --brand-primary: #4f46e5;
+  --brand-primary-hover: #4338ca;
+  --brand-secondary: #7c3aed;
+  --brand-accent: #0891b2;
+
+  --surface-bg: #ffffff;
+  --surface-alt: #f8fafc;
+  --surface-card: #ffffff;
+  --surface-border: #e2e8f0;
+  --text-primary: #0f172a;
+}
+
+html.dark {
+  --brand-primary: #6366f1;
+  --brand-primary-hover: #818cf8;
+  --brand-secondary: #a78bfa;
+  --brand-accent: #22d3ee;
+
+  --surface-bg: #0b1120;
+  --surface-alt: #0f172a;
+  --surface-card: #111827;
+  --surface-border: rgba(255, 255, 255, 0.08);
+  --text-primary: #f8fafc;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    background-color: var(--surface-bg);
+    color: var(--text-primary);
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  ::selection {
+    background-color: rgba(79, 70, 229, 0.16);
+    color: inherit;
+  }
+
+  html.dark ::selection {
+    background-color: rgba(99, 102, 241, 0.3);
+  }
+}
+
+/* Brand text gradient (AA contrast in both modes) */
+.text-brand-gradient {
+  background-image: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html.dark .text-brand-gradient {
+  background-image: linear-gradient(135deg, #818cf8 0%, #a78bfa 100%);
+}
+
+/* Editorial prose refinements for long-form reading */
+.prose {
+  --tw-prose-body: #334155;
+  --tw-prose-headings: #0f172a;
+  --tw-prose-lead: #475569;
+  --tw-prose-links: #4f46e5;
+  --tw-prose-bold: #0f172a;
+  --tw-prose-quotes: #1e293b;
+  --tw-prose-quote-borders: #7c3aed;
+  --tw-prose-hr: #e2e8f0;
+}
+
+.dark .prose {
+  --tw-prose-body: #cbd5e1;
+  --tw-prose-headings: #f8fafc;
+  --tw-prose-lead: #94a3b8;
+  --tw-prose-links: #818cf8;
+  --tw-prose-bold: #f8fafc;
+  --tw-prose-quotes: #e2e8f0;
+  --tw-prose-quote-borders: #a78bfa;
+  --tw-prose-hr: rgba(255, 255, 255, 0.08);
+}
+
+/* Subtle executive card hover lift */
+.card-interactive {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 240ms ease,
+    background-color 220ms ease;
+}
+
+.card-interactive:hover {
+  transform: translateY(-2px);
+}

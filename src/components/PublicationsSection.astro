@@ -1,0 +1,309 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORIES } from '../data/site';
+import { formatDateShort, getReadingTime } from '../utils/readingTime';
+import { withBase } from '../utils/url';
+
+interface Props {
+  posts: CollectionEntry<'posts'>[];
+}
+
+const { posts } = Astro.props;
+
+const sortedPosts = [...posts].sort((a, b) => {
+  if (a.data.featured !== b.data.featured) {
+    return a.data.featured ? -1 : 1;
+  }
+  return b.data.date.getTime() - a.data.date.getTime();
+});
+
+const categoryTheme: Record<
+  string,
+  { badge: string; cardHover: string; titleHover: string; ctaHover: string }
+> = {
+  Ciencia: {
+    badge:
+      'bg-cyan-50 text-[#0E7490] border-cyan-200/80 dark:bg-cyan-500/15 dark:text-[#22D3EE] dark:border-cyan-400/30',
+    cardHover:
+      'hover:border-[#0891B2]/75 dark:hover:border-[#22D3EE]/60 hover:shadow-xl hover:shadow-cyan-950/8 dark:hover:shadow-cyan-950/30',
+    titleHover: 'group-hover:text-[#0E7490] dark:group-hover:text-[#22D3EE]',
+    ctaHover: 'group-hover:text-[#0E7490] dark:group-hover:text-[#22D3EE]',
+  },
+  Tecnología: {
+    badge:
+      'bg-indigo-50 text-[#4F46E5] border-indigo-200/80 dark:bg-indigo-500/15 dark:text-[#818CF8] dark:border-indigo-400/30',
+    cardHover:
+      'hover:border-[#4F46E5]/75 dark:hover:border-[#6366F1]/65 hover:shadow-xl hover:shadow-indigo-950/8 dark:hover:shadow-indigo-950/30',
+    titleHover: 'group-hover:text-[#4F46E5] dark:group-hover:text-[#818CF8]',
+    ctaHover: 'group-hover:text-[#4F46E5] dark:group-hover:text-[#818CF8]',
+  },
+  Innovación: {
+    badge:
+      'bg-violet-50 text-[#7C3AED] border-violet-200/80 dark:bg-violet-500/15 dark:text-[#A78BFA] dark:border-violet-400/30',
+    cardHover:
+      'hover:border-[#7C3AED]/75 dark:hover:border-[#A78BFA]/60 hover:shadow-xl hover:shadow-violet-950/8 dark:hover:shadow-violet-950/30',
+    titleHover: 'group-hover:text-[#7C3AED] dark:group-hover:text-[#A78BFA]',
+    ctaHover: 'group-hover:text-[#7C3AED] dark:group-hover:text-[#A78BFA]',
+  },
+};
+
+const counts: Record<string, number> = {
+  Todas: sortedPosts.length,
+  Ciencia: sortedPosts.filter((p) => p.data.category === 'Ciencia').length,
+  Tecnología: sortedPosts.filter((p) => p.data.category === 'Tecnología').length,
+  Innovación: sortedPosts.filter((p) => p.data.category === 'Innovación').length,
+};
+---
+
+<section
+  id="publicaciones"
+  class="scroll-mt-20 bg-white dark:bg-[#0B1120] py-16 sm:py-20"
+>
+  <div class="mx-auto max-w-5xl px-5 sm:px-6">
+    <!-- Section Header -->
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#4F46E5] dark:text-[#818CF8]">
+          Archivo curado de LinkedIn
+        </p>
+        <h2 class="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+          Publicaciones
+        </h2>
+      </div>
+
+      <!-- Category Filters -->
+      <div
+        role="group"
+        aria-label="Filtrar publicaciones por categoría"
+        class="flex flex-wrap items-center gap-2"
+      >
+        {
+          CATEGORIES.map((category, idx) => (
+            <button
+              type="button"
+              data-filter={category}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class:list={[
+                'filter-btn inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] dark:focus-visible:ring-[#6366F1]',
+                idx === 0
+                  ? 'border-transparent bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] text-white shadow-sm shadow-indigo-500/25'
+                  : 'border-[#E2E8F0] bg-white text-slate-600 hover:border-slate-300 hover:text-[#0F172A] dark:border-white/[0.1] dark:bg-[#111827] dark:text-slate-300 dark:hover:border-white/20 dark:hover:text-white',
+              ]}
+            >
+              <span>{category}</span>
+              <span class="font-mono text-[11px] opacity-80">{counts[category] ?? 0}</span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Posts Grid -->
+    <div id="posts-grid" class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+      {
+        sortedPosts.map((post) => {
+          const readingTime = getReadingTime(post.body ?? '');
+          const formattedDate = formatDateShort(post.data.date);
+          const theme = categoryTheme[post.data.category] ?? categoryTheme['Tecnología'];
+
+          return (
+            <article
+              data-post-card
+              data-category={post.data.category}
+              class:list={[
+                'group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E2E8F0] dark:border-white/[0.08] bg-white dark:bg-[#111827] transition-all duration-300 ease-out hover:-translate-y-1',
+                theme.cardHover,
+              ]}
+            >
+              <div>
+                {post.data.coverImage && (
+                  <div class="relative aspect-[16/9] w-full overflow-hidden border-b border-[#E2E8F0] dark:border-white/[0.08] bg-slate-100 dark:bg-[#1E293B]">
+                    <img
+                      src={withBase(post.data.coverImage)}
+                      alt={post.data.coverAlt ?? post.data.title}
+                      loading="lazy"
+                      decoding="async"
+                      class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    />
+                  </div>
+                )}
+
+                <div class="p-6 pb-0">
+                  <!-- Meta Row -->
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span
+                        class:list={[
+                          'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                          theme.badge,
+                        ]}
+                      >
+                        {post.data.category}
+                      </span>
+                      {post.data.featured && (
+                        <span class="inline-flex items-center rounded-full border border-[#E2E8F0] dark:border-white/[0.1] bg-[#F8FAFC] dark:bg-[#1E293B] px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                          Destacado
+                        </span>
+                      )}
+                    </div>
+
+                    <div class="flex items-center gap-2 font-mono text-xs text-slate-500 dark:text-slate-400">
+                      <time datetime={post.data.date.toISOString()}>{formattedDate}</time>
+                      <span aria-hidden="true">·</span>
+                      <span>{readingTime}</span>
+                    </div>
+                  </div>
+
+                  <!-- Title & Summary -->
+                  <h3
+                    class:list={[
+                      'mt-4 font-display text-lg sm:text-xl font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] transition-colors duration-200 leading-snug',
+                      theme.titleHover,
+                    ]}
+                  >
+                    <a href={withBase(`/posts/${post.id}/`)} class="after:absolute after:inset-0">
+                      {post.data.title}
+                    </a>
+                  </h3>
+
+                  <p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-3">
+                    {post.data.summary}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Footer -->
+              <div
+                class:list={[
+                  'mt-6 flex items-center justify-between px-6 pb-6 pt-2 text-sm font-semibold text-slate-800 dark:text-slate-200 transition-colors duration-200',
+                  theme.ctaHover,
+                ]}
+              >
+                <span>Leer publicación</span>
+                <svg
+                  class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+
+    <!-- Empty state if a filter has 0 posts -->
+    <div
+      id="posts-empty"
+      class="hidden mt-10 rounded-2xl border border-dashed border-[#E2E8F0] dark:border-white/[0.12] p-10 text-center"
+    >
+      <p class="text-sm text-slate-600 dark:text-slate-400">
+        Aún no hay publicaciones en esta categoría. Pronto añadiré nuevos análisis.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+    const cards = Array.from(document.querySelectorAll('[data-post-card]'));
+    const emptyState = document.getElementById('posts-empty');
+
+    const activeByCategory = {
+      Todas: [
+        'border-transparent',
+        'bg-gradient-to-r',
+        'from-[#4F46E5]',
+        'to-[#7C3AED]',
+        'text-white',
+        'shadow-sm',
+        'shadow-indigo-500/25',
+      ],
+      Ciencia: [
+        'border-transparent',
+        'bg-[#0E7490]',
+        'text-white',
+        'dark:bg-[#22D3EE]',
+        'dark:text-[#0B1120]',
+        'shadow-sm',
+        'shadow-cyan-500/20',
+      ],
+      Tecnología: [
+        'border-transparent',
+        'bg-[#4F46E5]',
+        'text-white',
+        'dark:bg-[#6366F1]',
+        'dark:text-white',
+        'shadow-sm',
+        'shadow-indigo-500/25',
+      ],
+      Innovación: [
+        'border-transparent',
+        'bg-[#7C3AED]',
+        'text-white',
+        'dark:bg-[#7C3AED]',
+        'dark:text-white',
+        'shadow-sm',
+        'shadow-violet-500/25',
+      ],
+    };
+
+    const allActiveClasses = Array.from(new Set(Object.values(activeByCategory).flat()));
+
+    const inactiveClasses = [
+      'border-[#E2E8F0]',
+      'bg-white',
+      'text-slate-600',
+      'hover:border-slate-300',
+      'hover:text-[#0F172A]',
+      'dark:border-white/[0.1]',
+      'dark:bg-[#111827]',
+      'dark:text-slate-300',
+      'dark:hover:border-white/20',
+      'dark:hover:text-white',
+    ];
+
+    function setFilter(category) {
+      buttons.forEach((btn) => {
+        const btnCat = btn.getAttribute('data-filter') || 'Todas';
+        const isActive = btnCat === category;
+        btn.setAttribute('aria-pressed', String(isActive));
+
+        btn.classList.remove(...allActiveClasses, ...inactiveClasses);
+        if (isActive) {
+          btn.classList.add(...(activeByCategory[btnCat] || activeByCategory.Todas));
+        } else {
+          btn.classList.add(...inactiveClasses);
+        }
+      });
+
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const cardCat = card.getAttribute('data-category');
+        const show = category === 'Todas' || cardCat === category;
+        card.classList.toggle('hidden', !show);
+        if (show) visibleCount++;
+      });
+
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.getAttribute('data-filter') || 'Todas';
+        setFilter(cat);
+      });
+    });
+  })();
+</script>
